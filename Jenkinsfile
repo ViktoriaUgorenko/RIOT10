@@ -8,7 +8,7 @@ pipeline {
     }
 
     parameters {
-        string(name: 'KUBE_CONTEXT', defaultValue: '', description: 'Optional kubectl context to select')
+string(name: 'KUBE_CONTEXT', defaultValue: 'docker-desktop', description: 'Kubernetes context')
         string(name: 'DEPLOYMENT_NAME', defaultValue: 'flower-server', description: 'Kubernetes Deployment name')
         string(name: 'CONTAINER_NAME', defaultValue: 'server', description: 'Container name in the Deployment')
         booleanParam(name: 'LOAD_MINIKUBE_IMAGE', defaultValue: false, description: 'Load the image into Minikube before deployment')
