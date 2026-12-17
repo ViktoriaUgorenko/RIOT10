@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: flower-postgres     
+  labels:
+    app: flower-postgres       
+spec:
+  type: ClusterIP       
+  selector:
+    app: flower-postgres        
+  ports:
+  - port: 5432              
+    targetPort: 5432          
+    protocol: TCP          

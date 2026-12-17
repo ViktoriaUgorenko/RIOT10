@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: flower-postgres
+    environment:
+      POSTGRES_DB: flower_delivery
+      POSTGRES_USER: flower
+      POSTGRES_PASSWORD: flower
+    ports:
+      - "5433:5432"
+    volumes:
+      - flower-postgres-data:/var/lib/postgresql/data
+    networks:
+      - flower-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flower -d flower_delivery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: Server/Dockerfile
+    container_name: flower-server
+    environment:
+      FLOWER_DELIVERY_SERVER_PORT: "5000"
+      FLOWER_DELIVERY_CONNECTION_STRING: "Host=postgres;Port=5432;Database=flower_delivery;Username=flower;Password=flower"
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - flower-network
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: Client/Dockerfile
+    container_name: flower-client
+    environment:
+      FLOWER_DELIVERY_SERVER_HOST: "server"
+      FLOWER_DELIVERY_SERVER_PORT: "5000"
+    depends_on:
+      - server
+    networks:
+      - flower-network
+    stdin_open: true
+    tty: true
+
+networks:
+  flower-network:
+    name: flower-delivery-network
+
+volumes:
+  flower-postgres-data:

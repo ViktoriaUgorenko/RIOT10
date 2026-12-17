@@ -1,0 +1,18 @@
+# Service серверного приложения в Kubernetes
+# Service обеспечивает стабильную точку доступа к серверу
+# ClusterIP - тип сервиса, доступный внутри кластера
+# Для доступа извне можно использовать port-forward
+apiVersion: v1
+kind: Service
+metadata:
+  name: flower-server            # Имя Service (используется при port-forward)
+  labels:
+    app: flower-server           # Метка для идентификации
+spec:
+  type: ClusterIP                # Тип сервиса - внутренний доступ
+  selector:
+    app: flower-server           # Селектор для выбора Pod (совпадает с меткой deployment)
+  ports:
+  - port: 5000                   # Порт сервиса
+    targetPort: 5000             # Порт контейнера
+    protocol: TCP                # Протокол TCP для сетевого взаимодействия

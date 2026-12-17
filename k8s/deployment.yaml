@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flower-server       
+  labels:
+    app: flower-server       
+spec:
+  replicas: 1              
+  selector:
+    matchLabels:
+      app: flower-server      
+  template:
+    metadata:
+      labels:
+        app: flower-server  
+    spec:
+      containers:
+      - name: server          
+        image: flower-server:1.0 
+        imagePullPolicy: IfNotPresent  
+        ports:
+        - containerPort: 5000    
+        env:
+        - name: FLOWER_DELIVERY_SERVER_PORT
+          value: "5000"
+        - name: FLOWER_DELIVERY_CONNECTION_STRING
+          value: "Host=flower-postgres;Port=5432;Database=flower_delivery;Username=flower;Password=flower"
+        - name: APP_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: flower-server-config 
+              key: APP_MODE           
